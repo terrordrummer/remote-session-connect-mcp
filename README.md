@@ -26,7 +26,7 @@
 You have a session open on the workstation that knows the engine, and another on the laptop working on the interface. When one needs something from the other, you end up copying context between two terminals by hand. With `remote-sessions` you just ask:
 
 ```text
-you    Ask the remote session Engine which commit the build is on, and wait for the answer.
+you    Ask the remote session Engine which commit the build is on.
 
        ● remote_send → "Engine" (Codex on linux-ws), delivered into the chat
        ● answer: main @ 4f2c91a, build is green
@@ -105,17 +105,9 @@ Typical moments when it helps:
 
 Each session starts its own copy of the server and talks to it over MCP. The servers talk to each other directly.
 
-```mermaid
-flowchart LR
-  subgraph A["Machine A"]
-    SA["Session 'Frontend'"] <-->|MCP| NA["remote-sessions"]
-  end
-  subgraph B["Machine B"]
-    NB["remote-sessions"] -->|"message into the open chat"| SB["Session 'Engine'"]
-    SB -->|"remote_reply"| NB
-  end
-  NA <-->|"local network, encrypted with the shared key"| NB
-```
+<p align="center">
+  <img src="docs/architecture.svg" width="100%" alt="On machine A the session Frontend talks to its own remote-sessions server over MCP. On machine B the session Engine has its own server, which puts incoming messages into the open chat and receives the reply. The two servers talk directly over the local network: discovery over UDP, messages over TCP, encrypted with the shared key.">
+</p>
 
 What happens when one session asks another:
 
