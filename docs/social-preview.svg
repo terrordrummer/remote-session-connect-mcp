@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="remote-sessions: agent sessions on different machines, talking to each other by name">
+  <style>
+    .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+    .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .bright { fill: #e8eef4; }
+    .text { fill: #b4c0cc; }
+    .muted { fill: #7a8896; }
+    .accent { fill: #f2b544; }
+    .wire { fill: none; stroke: #f2b544; stroke-width: 2.5; stroke-dasharray: 3 10; stroke-linecap: round; }
+  </style>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M1 1 L9 5 L1 9" fill="none" stroke="#f2b544" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="640" fill="#0d131a"/>
+
+  <!-- words -->
+  <text x="80" y="170" class="mono accent" font-size="24">MCP server</text>
+  <text x="80" y="252" class="mono bright" font-size="68" font-weight="700">remote-sessions</text>
+  <text x="80" y="338" class="sans bright" font-size="37">Agent sessions on different</text>
+  <text x="80" y="386" class="sans bright" font-size="37">machines, talking by name.</text>
+  <text x="80" y="476" class="sans text" font-size="25">Claude Code · Codex · OpenCode</text>
+  <text x="80" y="514" class="sans muted" font-size="25">macOS · Linux · Windows</text>
+
+  <!-- first machine -->
+  <rect x="760" y="96" width="440" height="176" rx="12" fill="#121a23" stroke="#2a3542" stroke-width="1.5"/>
+  <line x1="760" y1="142" x2="1200" y2="142" stroke="#2a3542" stroke-width="1.5"/>
+  <circle cx="786" cy="119" r="6" fill="#35424f"/><circle cx="806" cy="119" r="6" fill="#35424f"/><circle cx="826" cy="119" r="6" fill="#35424f"/>
+  <text x="852" y="125" class="mono bright" font-size="18">Frontend</text>
+  <text x="1180" y="125" class="mono muted" font-size="16" text-anchor="end">windows-ws</text>
+  <text x="786" y="188" class="mono accent" font-size="19">›</text>
+  <text x="810" y="188" class="mono bright" font-size="19">Ask the remote session Engine</text>
+  <text x="810" y="218" class="mono bright" font-size="19">which commit the build is on.</text>
+  <text x="810" y="250" class="mono muted" font-size="17">answer: main @ 4f2c91a, green</text>
+
+  <!-- the wire -->
+  <path d="M900 284 V356" class="wire" marker-end="url(#head)"/>
+  <path d="M1060 356 V284" class="wire" marker-end="url(#head)"/>
+  <text x="884" y="326" class="sans muted" font-size="17" text-anchor="end">message</text>
+  <text x="1076" y="326" class="sans muted" font-size="17">answer</text>
+
+  <!-- second machine -->
+  <rect x="760" y="368" width="440" height="176" rx="12" fill="#121a23" stroke="#2a3542" stroke-width="1.5"/>
+  <line x1="760" y1="414" x2="1200" y2="414" stroke="#2a3542" stroke-width="1.5"/>
+  <circle cx="786" cy="391" r="6" fill="#35424f"/><circle cx="806" cy="391" r="6" fill="#35424f"/><circle cx="826" cy="391" r="6" fill="#35424f"/>
+  <text x="852" y="397" class="mono bright" font-size="18">Engine</text>
+  <text x="1180" y="397" class="mono muted" font-size="16" text-anchor="end">linux-ws</text>
+  <text x="786" y="460" class="mono accent" font-size="19">[Remote session message]</text>
+  <text x="786" y="490" class="mono bright" font-size="19">Which commit is the build on?</text>
+  <text x="786" y="522" class="mono muted" font-size="17">remote_reply → Frontend</text>
+</svg>

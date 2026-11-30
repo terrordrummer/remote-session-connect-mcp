@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">Two sessions on different machines exchanging a question and its answer</title>
+  <desc id="desc">On the left a session named Frontend on a Windows machine asks the remote session Engine which commit the build is on. The question appears in the chat of the session named Engine on a Linux machine, which looks it up and answers. The answer comes back to Frontend.</desc>
+  <style>
+    .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+    .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .line { font-size: 15px; }
+    .bright { fill: #e8eef4; }
+    .text { fill: #b4c0cc; }
+    .muted { fill: #7a8896; }
+    .accent { fill: #f2b544; }
+    .wire { fill: none; stroke: #f2b544; stroke-width: 2; stroke-dasharray: 3 9; stroke-linecap: round; }
+    .flow { animation: flow 1.1s linear infinite; }
+    .a { animation: a 11s ease-out infinite; }
+    .b { animation: b 11s ease-out infinite; }
+    .c { animation: c 11s ease-out infinite; }
+    .d { animation: d 11s ease-out infinite; }
+    .e { animation: e 11s ease-out infinite; }
+    @keyframes flow { to { stroke-dashoffset: -24; } }
+    @keyframes a { 0%, 7% { opacity: 0; } 11%, 94% { opacity: 1; } 100% { opacity: 0; } }
+    @keyframes b { 0%, 20% { opacity: 0; } 24%, 94% { opacity: 1; } 100% { opacity: 0; } }
+    @keyframes c { 0%, 36% { opacity: 0; } 40%, 94% { opacity: 1; } 100% { opacity: 0; } }
+    @keyframes d { 0%, 46% { opacity: 0; } 50%, 94% { opacity: 1; } 100% { opacity: 0; } }
+    @keyframes e { 0%, 60% { opacity: 0; } 64%, 94% { opacity: 1; } 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .flow, .a, .b, .c, .d, .e { animation: none; } }
+  </style>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M1 1 L9 5 L1 9" fill="none" stroke="#f2b544" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="1198" height="538" rx="22" fill="#0d131a" stroke="#222c37"/>
+
+  <!-- left machine -->
+  <g>
+    <rect x="48" y="56" width="468" height="360" rx="12" fill="#121a23" stroke="#2a3542"/>
+    <line x1="48" y1="98" x2="516" y2="98" stroke="#2a3542"/>
+    <circle cx="72" cy="77" r="5" fill="#35424f"/><circle cx="90" cy="77" r="5" fill="#35424f"/><circle cx="108" cy="77" r="5" fill="#35424f"/>
+    <text x="132" y="82" class="mono bright" font-size="14">Frontend</text>
+    <text x="500" y="82" class="mono muted" font-size="13" text-anchor="end">Claude Code · windows-ws</text>
+
+    <text x="72" y="140" class="mono line accent">›</text>
+    <text x="92" y="140" class="mono line bright">Ask the remote session Engine which</text>
+    <text x="92" y="164" class="mono line bright">commit the build is on, and wait.</text>
+
+    <g class="a">
+      <text x="72" y="212" class="mono line accent">●</text>
+      <text x="92" y="212" class="mono line text">remote_send → Engine</text>
+      <text x="92" y="236" class="mono line muted">delivered into the chat on linux-ws</text>
+    </g>
+
+    <g class="e">
+      <text x="72" y="284" class="mono line accent">●</text>
+      <text x="92" y="284" class="mono line text">Engine answered</text>
+      <text x="92" y="308" class="mono line bright">main @ 4f2c91a, build is green</text>
+      <text x="92" y="356" class="mono line text">The build is on commit 4f2c91a of main</text>
+      <text x="92" y="380" class="mono line text">and it is green.</text>
+    </g>
+  </g>
+
+  <!-- right machine -->
+  <g>
+    <rect x="684" y="56" width="468" height="360" rx="12" fill="#121a23" stroke="#2a3542"/>
+    <line x1="684" y1="98" x2="1152" y2="98" stroke="#2a3542"/>
+    <circle cx="708" cy="77" r="5" fill="#35424f"/><circle cx="726" cy="77" r="5" fill="#35424f"/><circle cx="744" cy="77" r="5" fill="#35424f"/>
+    <text x="768" y="82" class="mono bright" font-size="14">Engine</text>
+    <text x="1136" y="82" class="mono muted" font-size="13" text-anchor="end">Codex · linux-ws</text>
+
+    <g class="b">
+      <text x="708" y="140" class="mono line accent">[Remote session message]</text>
+      <text x="708" y="164" class="mono line muted">From: Frontend on windows-ws</text>
+      <text x="708" y="212" class="mono line bright">Which commit is the build on?</text>
+    </g>
+    <g class="c">
+      <text x="708" y="260" class="mono line accent">●</text>
+      <text x="728" y="260" class="mono line text">git log -1 --oneline</text>
+      <text x="728" y="284" class="mono line muted">4f2c91a Fix cache invalidation</text>
+    </g>
+    <g class="d">
+      <text x="708" y="332" class="mono line accent">●</text>
+      <text x="728" y="332" class="mono line text">remote_reply → Frontend</text>
+      <text x="728" y="356" class="mono line bright">main @ 4f2c91a, build is green</text>
+    </g>
+  </g>
+
+  <!-- the wire between them -->
+  <g class="a">
+    <path d="M524 206 H676" class="wire flow" marker-end="url(#head)"/>
+    <text x="600" y="192" class="sans muted" font-size="13" text-anchor="middle">message</text>
+  </g>
+  <text x="600" y="262" class="sans text" font-size="14" text-anchor="middle">local network</text>
+  <text x="600" y="282" class="sans muted" font-size="13" text-anchor="middle">encrypted</text>
+  <g class="d">
+    <path d="M676 326 H524" class="wire flow" marker-end="url(#head)"/>
+    <text x="600" y="350" class="sans muted" font-size="13" text-anchor="middle">answer</text>
+  </g>
+
+  <!-- footer -->
+  <line x1="48" y1="456" x2="1152" y2="456" stroke="#1d2630"/>
+  <text x="48" y="494" class="sans text" font-size="16">Claude Code · Codex · OpenCode</text>
+  <text x="600" y="494" class="sans muted" font-size="16" text-anchor="middle">no server in the middle</text>
+  <text x="1152" y="494" class="sans text" font-size="16" text-anchor="end">macOS · Linux · Windows</text>
+</svg>

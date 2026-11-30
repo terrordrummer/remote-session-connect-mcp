@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# A newer push makes the run of the previous one pointless.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     name: ${{ matrix.os }} · node ${{ matrix.node }}
