@@ -100,31 +100,41 @@ function allowClaudeTools() {
 }
 
 /** Codex: append the server table to the configuration file. */
-function installCodex() {
+function installCodex(options) {
   const home = process.env.CODEX_HOME || path.join(os.homedir(), '.codex');
   const file = path.join(home, 'config.toml');
-  const block = [
+  const table = [
     `[mcp_servers.${SERVER_NAME}]`,
     `command = ${JSON.stringify(NODE)}`,
     `args = [${JSON.stringify(SCRIPT)}, "serve"]`,
     '# Waiting for a remote answer takes longer than the default tool timeout.',
     'tool_timeout_sec = 660',
-    '# Lets the session answer remote messages without asking for approval each time.',
-    'default_tools_approval_mode = "approve"',
-    '',
-    `[mcp_servers.${SERVER_NAME}.env]`,
-    'RSC_DEFAULT_WAIT = "600"',
-    '',
-  ].join('\n');
+  ];
+  // Running the tools without approval is a choice left to the owner of the machine.
+  if (options.allow) {
+    table.push(
+      '# Lets the session answer remote messages without asking for approval each time.',
+      'default_tools_approval_mode = "approve"',
+    );
+  }
+  const block = [...table, '', `[mcp_servers.${SERVER_NAME}.env]`, 'RSC_DEFAULT_WAIT = "600"', ''].join('\n');
+  const approvalHint =
+    `Codex: its sessions ask for approval before using the tools of "${SERVER_NAME}". To let them answer remote messages ` +
+    `on their own, add default_tools_approval_mode = "approve" under [mcp_servers.${SERVER_NAME}] in ${file}.`;
   const current = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
   const header = new RegExp(`^\\s*\\[mcp_servers\\.(${SERVER_NAME}|"${SERVER_NAME}")\\]`, 'm');
-  if (header.test(current)) return [`Codex: the server "${SERVER_NAME}" is already present in ${file}.`];
+  if (header.test(current)) {
+    const lines = [`Codex: the server "${SERVER_NAME}" is already present in ${file}.`];
+    if (options.allow && !/default_tools_approval_mode/.test(current.slice(current.search(header)))) lines.push(approvalHint);
+    return lines;
+  }
   const saved = current ? backup(file) : null;
   fs.mkdirSync(home, { recursive: true });
   fs.writeFileSync(file, `${current}${current && !current.endsWith('\n') ? '\n' : ''}\n${block}`);
   return [
     `Codex: server "${SERVER_NAME}" added to ${file}${saved ? ` (previous file saved as ${path.basename(saved)})` : ''}.`,
     'Codex: incoming messages enter a thread once it has a name (/rename) and at least one exchange.',
+    options.allow ? `Codex: tools of "${SERVER_NAME}" allowed without asking for approval.` : approvalHint,
   ];
 }
 
@@ -150,7 +160,7 @@ function install(targets, options = {}) {
   for (const target of wanted) {
     try {
       if (target === 'claude') lines.push(...installClaude(options));
-      else if (target === 'codex') lines.push(...installCodex());
+      else if (target === 'codex') lines.push(...installCodex(options));
       else if (target === 'opencode') lines.push(...installOpencode());
       else lines.push(`Unknown target "${target}" (use claude, codex, opencode or all).`);
     } catch (err) {

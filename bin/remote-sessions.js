@@ -17,7 +17,7 @@ Usage:
   remote-sessions init                  Create the shared key on this machine and print it.
   remote-sessions key [value]           Print the key fingerprint, or store the key created on another machine.
   remote-sessions install <target...>   Register the server in claude, codex, opencode or all.
-                                        --allow  (claude) let its tools run without a permission prompt
+                                        --allow  (claude, codex) let its tools run without asking for approval
   remote-sessions list [--local]        Look for sessions on the network and print them.
   remote-sessions doctor                Check the configuration of this machine.
 

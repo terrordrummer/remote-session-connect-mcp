@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/terrordrummer/remotesessionconnectmcp/actions/workflows/tests.yml"><img src="https://github.com/terrordrummer/remotesessionconnectmcp/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
+  <a href="https://github.com/terrordrummer/remote-session-connect-mcp/actions/workflows/tests.yml"><img src="https://github.com/terrordrummer/remote-session-connect-mcp/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/node-%E2%89%A5%2018-339933" alt="Node 18 or newer">
   <img src="https://img.shields.io/badge/dependencies-none-339933" alt="no dependencies">
@@ -170,8 +170,8 @@ You need **Node.js 18 or newer** on every machine, and the machines on the same 
 **1. Get the code and set it up** (on each machine):
 
 ```sh
-git clone https://github.com/terrordrummer/remotesessionconnectmcp.git
-cd remotesessionconnectmcp
+git clone https://github.com/terrordrummer/remote-session-connect-mcp.git
+cd remote-session-connect-mcp
 
 node bin/remote-sessions.js init            # first machine only: creates the shared key and prints it
 node bin/remote-sessions.js key <the key>   # every other machine: stores that same key
@@ -180,7 +180,7 @@ node bin/remote-sessions.js install all     # registers the server in Claude Cod
 node bin/remote-sessions.js doctor          # checks this machine and shows which others answer
 ```
 
-`install` also accepts `claude`, `codex` or `opencode` alone. `install claude --allow` lets the tools of this server run in Claude Code without a permission prompt, which you want when nobody is sitting at that machine.
+`install` also accepts `claude`, `codex` or `opencode` alone. Add `--allow` to let the tools of this server run in Claude Code and Codex without asking for approval: you want it on a machine where nobody is sitting, so that its sessions can answer on their own.
 
 **2. Name your sessions and open them:**
 
@@ -259,7 +259,7 @@ Run them as `node bin/remote-sessions.js <command>` from the project folder.
 
 **Does the remote agent see my conversation?** No. It receives only the message your agent writes for it, so your agent is told to include the context that is needed.
 
-**What if nobody is at the other machine?** The remote agent answers on its own, as long as it does not stop at a permission prompt. `install claude --allow` and the Codex setting written by `install` let the tools of this server run without prompting; everything else the agent does still follows the permissions of that session.
+**What if nobody is at the other machine?** The remote agent answers on its own, as long as it does not stop at a permission prompt. `install --allow` lets the tools of this server run in Claude Code and Codex without prompting; everything else the agent does still follows the permissions of that session.
 
 **Can two sessions on the same machine use it?** Yes, when you ask for it explicitly. By default they are left out.
 </details>
@@ -304,10 +304,10 @@ On different subnets or behind a VPN, where broadcast does not pass, set `RSC_PE
 Registers the server for all projects:
 
 ```sh
-claude mcp add --scope user remote-sessions -- node /absolute/path/to/remotesessionconnectmcp/bin/remote-sessions.js serve
+claude mcp add --scope user remote-sessions -- node /absolute/path/to/remote-session-connect-mcp/bin/remote-sessions.js serve
 ```
 
-`install claude --allow` also adds `"mcp__remote-sessions"` to `permissions.allow` in `~/.claude/settings.json`.
+With `--allow` it also adds `"mcp__remote-sessions"` to `permissions.allow` in `~/.claude/settings.json`.
 
 To receive messages in the live chat, start Claude Code with the channel option:
 
@@ -324,10 +324,11 @@ Appends this to `~/.codex/config.toml`:
 ```toml
 [mcp_servers.remote-sessions]
 command = "node"
-args = ["/absolute/path/to/remotesessionconnectmcp/bin/remote-sessions.js", "serve"]
+args = ["/absolute/path/to/remote-session-connect-mcp/bin/remote-sessions.js", "serve"]
 # Waiting for a remote answer takes longer than the default tool timeout.
 tool_timeout_sec = 660
-# Lets the session answer remote messages without asking for approval each time.
+# Written only with --allow: lets the session answer remote messages
+# without asking for approval each time.
 default_tools_approval_mode = "approve"
 
 [mcp_servers.remote-sessions.env]
@@ -343,7 +344,7 @@ Copies a companion plugin to `~/.config/opencode/plugins/remote-sessions.js`. Th
 Without the plugin you can add the server by hand under `mcp` in `opencode.json`:
 
 ```json
-"remote-sessions": { "type": "local", "command": ["node", "/absolute/path/to/remotesessionconnectmcp/bin/remote-sessions.js", "serve"] }
+"remote-sessions": { "type": "local", "command": ["node", "/absolute/path/to/remote-session-connect-mcp/bin/remote-sessions.js", "serve"] }
 ```
 
 but then incoming messages wait until the session reads its inbox, and the name must be set with `RSC_SESSION_NAME`.
@@ -367,7 +368,7 @@ If you change the code, these are the rules that keep it that way:
 - Everything written to the state folder is private to the owner.
 - New behaviour that reaches another session goes through the same request-and-answer path, so that it stays tied to a request id.
 
-Found a vulnerability? Please report it privately through [GitHub security advisories](https://github.com/terrordrummer/remotesessionconnectmcp/security/advisories/new) rather than in a public issue.
+Found a vulnerability? Please report it privately through [GitHub security advisories](https://github.com/terrordrummer/remote-session-connect-mcp/security/advisories/new) rather than in a public issue.
 
 ---
 
@@ -420,4 +421,4 @@ Released under the [MIT License](LICENSE).
 
 **Roberto Sartori** · [@terrordrummer](https://github.com/terrordrummer)
 
-Questions, ideas or a setup that does not work: [open an issue](https://github.com/terrordrummer/remotesessionconnectmcp/issues).
+Questions, ideas or a setup that does not work: [open an issue](https://github.com/terrordrummer/remote-session-connect-mcp/issues).
