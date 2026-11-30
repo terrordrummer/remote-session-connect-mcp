@@ -2,6 +2,7 @@
   "name": "remote-session-connect-mcp",
   "version": "0.1.0",
   "description": "MCP server that lets agent sessions running on different machines of the same local network exchange messages by session name.",
+  "license": "MIT",
   "bin": {
     "remote-sessions": "bin/remote-sessions.js"
   },
@@ -10,7 +11,8 @@
     "bin",
     "src",
     "opencode",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "start": "node bin/remote-sessions.js serve",
