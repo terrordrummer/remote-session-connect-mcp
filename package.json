@@ -1,0 +1,33 @@
+{
+  "name": "remote-session-connect-mcp",
+  "version": "0.1.0",
+  "description": "MCP server that lets agent sessions running on different machines of the same local network exchange messages by session name.",
+  "bin": {
+    "remote-sessions": "bin/remote-sessions.js"
+  },
+  "main": "src/server.js",
+  "files": [
+    "bin",
+    "src",
+    "opencode",
+    "README.md"
+  ],
+  "scripts": {
+    "start": "node bin/remote-sessions.js serve",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "lan",
+    "sessions",
+    "messaging"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/terrordrummer/remotesessionconnectmcp.git"
+  }
+}
