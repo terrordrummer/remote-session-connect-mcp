@@ -24,7 +24,8 @@ function machineEnv(home, machineName, sessionName, extra = {}) {
 test('sessions on different machines exchange a request and its answer', async (t) => {
   const homeA = tempHome('a');
   const homeB = tempHome('b');
-  const alpha = new McpClient({ env: machineEnv(homeA, 'alpha', 'Frontend') });
+  // The direct-peer list makes the relay path run alongside broadcast discovery.
+  const alpha = new McpClient({ env: machineEnv(homeA, 'alpha', 'Frontend', { RSC_PEERS: '127.0.0.1' }) });
   const beta = new McpClient({ env: machineEnv(homeB, 'beta', 'Engine') });
   const sibling = new McpClient({ env: machineEnv(homeA, 'alpha', 'Sibling') });
   const stranger = new McpClient({ env: machineEnv(tempHome('x'), 'gamma', 'Engine', { RSC_KEY: 'another-key' }) });
@@ -115,6 +116,10 @@ test('sessions on different machines exchange a request and its answer', async (
   await t.test('a machine filter that matches nothing sends nothing', async () => {
     const result = await alpha.call('remote_send', { to: 'Engine', machine: 'delta', message: 'hello' });
     assert.match(result, /nothing was sent/);
+  });
+
+  await t.test('no server reported an internal error', () => {
+    for (const client of clients) assert.doesNotMatch(client.stderr, /uncaught exception|unhandled rejection|handler failed/);
   });
 });
 

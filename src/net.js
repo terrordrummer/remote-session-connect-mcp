@@ -73,7 +73,8 @@ class Network {
 
   accept(frame) {
     if (!frame || typeof frame !== 'object' || typeof frame.fid !== 'string') return false;
-    if (Math.abs(Date.now() - Number(frame.ts)) > MAX_CLOCK_SKEW_MS) return false;
+    if (typeof frame.ts !== 'number' || !Number.isFinite(frame.ts)) return false;
+    if (Math.abs(Date.now() - frame.ts) > MAX_CLOCK_SKEW_MS) return false;
     if (this.seen.has(frame.fid)) return false;
     this.seen.add(frame.fid);
     if (this.seen.size > SEEN_LIMIT) {
@@ -260,7 +261,9 @@ class Network {
       if (end < 0) return;
       done = true;
       const frame = open(this.key, Buffer.from(buffer.slice(0, end), 'base64'));
-      if (!this.accept(frame)) {
+      // A frame is valid only for the node it was written for: a copy captured
+      // on the network cannot be played back to a different session.
+      if (!frame || frame.to !== this.nodeId || !this.accept(frame)) {
         socket.destroy();
         return;
       }
@@ -281,8 +284,12 @@ class Network {
     });
   }
 
-  /** Try each address in turn until one accepts the frame; resolve with its response. */
+  /**
+   * Try each address in turn until one accepts the frame; resolve with its
+   * response. The frame must name its recipient in `to`.
+   */
   async request(addresses, port, frame, timeoutMs = 8000) {
+    if (!frame || typeof frame.to !== 'string') throw new Error('frame without a recipient');
     let lastError = new Error('no address to contact');
     for (const address of addresses) {
       try {
@@ -356,7 +363,7 @@ class Network {
     if (options.includeLocal) {
       for (const node of options.localNodes || []) {
         if (node.node === this.nodeId) continue;
-        this.request(['127.0.0.1'], node.port, question, timeoutMs)
+        this.request(['127.0.0.1'], node.port, { ...question, to: node.node }, timeoutMs)
           .then((answer) => answer && answer.t === 'a' && collect(answer, '127.0.0.1'))
           .catch(() => {});
       }

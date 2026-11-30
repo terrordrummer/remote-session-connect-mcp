@@ -61,3 +61,14 @@ test('an answer nobody is waiting for is kept for the session that asked', async
   assert.match(inbox, /here it is/);
   assert.match(await a.server.toolWait({ request_id: id, wait_seconds: 0 }, { rpcId: 2, meta: {} }), /here it is/);
 });
+
+test('an answer to a request this session never sent is refused', async (t) => {
+  const a = makeServer('unknown-a', 'Asker');
+  t.after(() => {
+    a.server.shutdown();
+    fs.rmSync(a.home, { recursive: true, force: true });
+  });
+  await a.server.startNetwork();
+  await assert.rejects(a.server.receiveReply({ id: 'r-0123456789ab', text: 'injected text' }), /not known/);
+  assert.strictEqual(a.server.ownedRequests({ meta: {} }).length, 0, 'nothing reached the inbox');
+});

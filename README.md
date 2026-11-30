@@ -218,7 +218,8 @@ If the machines are on different subnets or behind a VPN, where broadcast does n
 ## Security
 
 - A message from a remote session is an instruction to an agent that may be able to run commands. For this reason **nothing works without the shared key**, and only machines holding it can find sessions, send or read messages. Treat the key like a password; `RSC_HOME/key` is created readable only by you.
-- Frames are encrypted and authenticated (AES-256-GCM, key derived with scrypt), time-stamped and accepted once, so captured traffic cannot be read or replayed.
+- Frames are encrypted and authenticated (AES-256-GCM, key derived with scrypt), time-stamped, accepted once and valid only for the session they were written for, so captured traffic cannot be read, replayed, or redirected to another session. An answer is accepted only by the session that sent the matching request.
+- The state folder (key, pending messages) is created accessible to its owner only; an existing folder open to other users of the machine is tightened at start-up.
 - An incoming message is presented to the agent as a request from a collaborating agent: the receiving session keeps its own rules and permission settings.
 - Letting the tools run without prompts (`--allow` in Claude Code, `default_tools_approval_mode` in Codex) only concerns the tools of this server; whatever the agent does to fulfil a request still goes through the normal permissions of that session.
 

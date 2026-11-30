@@ -57,9 +57,10 @@ function readJson(file) {
 
 /** Write through a temporary file so readers never see a half-written document. */
 function writeJsonAtomic(file, value) {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
+  // State files can contain message text: readable by the owner only.
+  fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
   const tmp = `${file}.${process.pid}.${crypto.randomBytes(3).toString('hex')}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(value, null, 1));
+  fs.writeFileSync(tmp, JSON.stringify(value, null, 1), { mode: 0o600 });
   try {
     fs.renameSync(tmp, file);
   } catch (err) {

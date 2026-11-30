@@ -502,6 +502,7 @@ class Server {
         answer.port,
         {
           t: 'm',
+          to: answer.node,
           id: out.id,
           kind: expectReply ? 'request' : 'note',
           text: message,
@@ -623,6 +624,7 @@ class Server {
         record.origin.port,
         {
           t: 'r',
+          to: record.origin.node,
           id,
           text: message,
           from: { machine: this.machine, session: { name: record.target.name || me.name, product: this.driver.label } },
@@ -665,7 +667,9 @@ class Server {
   relayQuestion(question, address) {
     for (const node of this.store.listNodes()) {
       if (node.node === this.nodeId) continue;
-      this.net.request(['127.0.0.1'], node.port, { t: 'fq', q: { ...question, relay: false }, address }, 3000).catch(() => {});
+      this.net
+        .request(['127.0.0.1'], node.port, { t: 'fq', to: node.node, q: { ...question, relay: false }, address }, 3000)
+        .catch(() => {});
     }
   }
 
@@ -676,6 +680,7 @@ class Server {
     if (!sessions.length) return null;
     return {
       t: 'a',
+      to: question.from.node,
       qid: question.id,
       node: this.nodeId,
       machine: this.machine,
@@ -729,26 +734,25 @@ class Server {
   async receiveReply(frame) {
     if (!frame.id || typeof frame.text !== 'string') throw new Error('malformed reply');
     const out = this.outbox.get(frame.id);
-    const reply = { text: frame.text, at: Date.now(), from: frame.from || null };
-    if (out) {
-      out.reply = reply;
-      if (out.busy > 0 || out.waiters.size) {
-        for (const wake of [...out.waiters]) wake();
-        return { t: 'ok' };
-      }
+    // Only answers to requests this session actually sent are accepted.
+    if (!out) throw new Error('this request is not known to the session that sent it any more');
+    out.reply = { text: frame.text, at: Date.now(), from: frame.from || null };
+    if (out.busy > 0 || out.waiters.size) {
+      for (const wake of [...out.waiters]) wake();
+      return { t: 'ok' };
     }
     // Nobody is waiting in a tool call any more: show the answer in the chat
     // that asked, and keep it in the inbox in case that is not possible.
     const sessions = await this.driver.sessions();
-    const session = (out && sessions.find((s) => s.id === out.callerSessionId)) || sessions[0];
+    const session = sessions.find((s) => s.id === out.callerSessionId) || sessions[0];
     const record = {
       id: randomId('a'),
       kind: 'reply',
       replyTo: frame.id,
       text: frame.text,
       from: {
-        machine: (frame.from && frame.from.machine) || { id: '', name: out ? out.to.machine : 'unknown' },
-        session: (frame.from && frame.from.session) || { name: out ? out.to.name : 'unknown', product: out ? out.to.product : 'unknown' },
+        machine: (frame.from && frame.from.machine) || { id: '', name: out.to.machine },
+        session: (frame.from && frame.from.session) || { name: out.to.name, product: out.to.product },
       },
       origin: null,
       target: { node: this.nodeId, product: this.driver.product, sessionId: session ? session.id : `node-${this.nodeId}`, name: session ? session.name : null },

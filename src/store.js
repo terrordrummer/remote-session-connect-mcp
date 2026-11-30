@@ -7,6 +7,7 @@ const crypto = require('crypto');
 const { readJson, writeJsonAtomic, pidAlive } = require('./util');
 
 const REQUEST_TTL_MS = 24 * 60 * 60 * 1000;
+const PRIVATE_DIR = 0o700;
 
 /**
  * Per-machine state shared by every server process of the same user:
@@ -16,12 +17,13 @@ const REQUEST_TTL_MS = 24 * 60 * 60 * 1000;
 class Store {
   constructor(home) {
     this.home = home || process.env.RSC_HOME || path.join(os.homedir(), '.remote-session-connect');
-    fs.mkdirSync(this.home, { recursive: true });
+    // The folder holds the key and the text of pending messages: owner only.
+    makePrivateDir(this.home);
   }
 
   dir(...parts) {
     const full = path.join(this.home, ...parts);
-    fs.mkdirSync(full, { recursive: true });
+    makePrivateDir(full);
     return full;
   }
 
@@ -60,7 +62,7 @@ class Store {
       // Several sessions can start at the same moment on a fresh machine: the
       // identity must be created by exactly one of them and read by the others.
       const tmp = `${file}.${process.pid}.tmp`;
-      fs.writeFileSync(tmp, JSON.stringify({ id: crypto.randomUUID() }));
+      fs.writeFileSync(tmp, JSON.stringify({ id: crypto.randomUUID() }), { mode: 0o600 });
       try {
         fs.linkSync(tmp, file);
       } catch (err) {
@@ -149,6 +151,16 @@ class Store {
       records.push(record);
     }
     return records.sort((a, b) => (a.receivedAt || 0) - (b.receivedAt || 0));
+  }
+}
+
+/** Create a folder nobody but the owner can enter, tightening it if it already exists. */
+function makePrivateDir(dir) {
+  fs.mkdirSync(dir, { recursive: true, mode: PRIVATE_DIR });
+  try {
+    if ((fs.statSync(dir).mode & 0o077) !== 0) fs.chmodSync(dir, PRIVATE_DIR);
+  } catch {
+    // Permission bits are not available on every filesystem.
   }
 }
 

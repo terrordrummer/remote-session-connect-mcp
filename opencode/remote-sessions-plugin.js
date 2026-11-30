@@ -28,9 +28,9 @@ function readJson(file) {
 }
 
 function writeJson(file, value) {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
   const tmp = `${file}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(value));
+  fs.writeFileSync(tmp, JSON.stringify(value), { mode: 0o600 });
   fs.renameSync(tmp, file);
 }
 
@@ -55,8 +55,9 @@ export const RemoteSessions = async ({ client }) => {
   let draining = false;
 
   try {
-    fs.mkdirSync(injectDir, { recursive: true });
-    fs.mkdirSync(doneDir, { recursive: true });
+    // Message text passes through these folders: owner only.
+    fs.mkdirSync(injectDir, { recursive: true, mode: 0o700 });
+    fs.mkdirSync(doneDir, { recursive: true, mode: 0o700 });
     // Remove what earlier processes left behind.
     for (const name of fs.readdirSync(root)) {
       const pid = Number(name);
